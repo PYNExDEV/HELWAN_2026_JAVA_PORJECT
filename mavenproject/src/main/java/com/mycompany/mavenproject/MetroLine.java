@@ -1,6 +1,8 @@
+package com.mycompany.mavenproject;
 import java.util.ArrayList;
 import java.lang.Math;
-public class MetroLine {
+import java.io.Serializable;
+public class MetroLine implements Serializable {
     
     private String lineid;
     private String name;

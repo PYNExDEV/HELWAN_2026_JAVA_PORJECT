@@ -26,7 +26,7 @@ public class ScheduleRuleManager {
     }
 
     public Trip createTrip(Train train, MetroLine line, LocalDateTime dep, LocalDateTime arr) {
-        if (!auth.isAdmin()) throw new SecurityException("Admin only");
+        auth.requireAdmin();
         if (!dep.isBefore(arr)) throw new IllegalArgumentException("Invalid times");
         if (hasConflict(train, dep, arr, null)) throw new IllegalStateException("Train conflict");
 
@@ -37,7 +37,7 @@ public class ScheduleRuleManager {
     }
 
     public void updateTrip(String tripId, LocalDateTime dep, LocalDateTime arr) {
-        if (!auth.isAdmin()) throw new SecurityException("Admin only");
+        auth.requireAdmin();
         if (!dep.isBefore(arr)) throw new IllegalArgumentException("Invalid times");
 
         Trip trip = findTrip(tripId);
@@ -49,7 +49,7 @@ public class ScheduleRuleManager {
     }
 
     public void updateTripStatus(String tripId, ServiceStatus status) {
-        if (!auth.isAdmin()) throw new SecurityException("Admin only");
+        auth.requireAdmin();
 
         Trip trip = findTrip(tripId);
         trip.setServiceStatus(status);

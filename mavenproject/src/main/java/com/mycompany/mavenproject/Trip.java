@@ -1,8 +1,8 @@
 package com.mycompany.mavenproject;
-
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
-public class Trip {
+public class Trip implements Serializable {
     private final String tripId;
     private Train train;
     private MetroLine line;

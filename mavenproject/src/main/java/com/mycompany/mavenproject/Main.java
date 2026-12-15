@@ -1,8 +1,4 @@
-package main;
-
-import model.Admin;
-import model.Staff;
-import model.User;
+package com.mycompany.mavenproject;
 
 import java.util.ArrayList;
 import java.util.Scanner;
@@ -36,7 +32,7 @@ public class Main {
 
         System.out.println("Welcome " + current.getName());
         System.out.println("Role: " + current.getRoleName());
-        System.out.println("Logged in: " + current.isLoggedin());
+        System.out.println("Logged in: " + current.isLoggedIn());
 
         if (current instanceof Admin) {
             Admin admin = (Admin) current;
@@ -47,6 +43,6 @@ public class Main {
         }
 
         current.logout();
-        System.out.println("Logged out. Logged in: " + current.isLoggedin());
+        System.out.println("Logged out. Logged in: " + current.isLoggedIn());
     }
 }

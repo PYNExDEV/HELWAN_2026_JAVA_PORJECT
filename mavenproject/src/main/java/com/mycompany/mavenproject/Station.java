@@ -1,4 +1,6 @@
-public class Station {
+package com.mycompany.mavenproject;
+import java.io.Serializable;
+public class Station implements Serializable {
 
     
     private String stationid;
@@ -11,7 +13,7 @@ public class Station {
         this.code = code;
     }
     
-    public String getStaionId(){
+    public String getStationId(){
         return stationid;
     }
     

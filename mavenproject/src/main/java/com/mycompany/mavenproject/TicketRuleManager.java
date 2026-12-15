@@ -1,3 +1,4 @@
+package com.mycompany.mavenproject;
 public class TicketRuleManager {
     private MetroDatabase db;
     private PermissionChecker auth;

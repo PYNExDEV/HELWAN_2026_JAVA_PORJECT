@@ -1,3 +1,4 @@
+package com.mycompany.mavenproject;
 import java.util.*;
 public class PermissionChecker {
     private MetroDatabase db;
@@ -9,27 +10,28 @@ public class PermissionChecker {
     public boolean LoggedIn() {
         User current = db.getCurrentUser();
         if (current == null || !current.isLoggedIn()) {
-//            throw new SecurityException("Access denied, you must login first ");
             return false;
         }
         return true;
     }
 
-    public boolean isAdmin() {
-        LoggedIn();
-        if (!(db.getCurrentUser() instanceof Admin)) {
-//            throw new SecurityException("Access denied, must be an admin ");
-            return false;
-        }
-        return true;
+    public void requireAdmin() {
+      if (!LoggedIn()) {
+          throw new SecurityException("Access denied, you must log in first");
+      }
+          if (!(db.getCurrentUser() instanceof Admin)) {
+              throw new SecurityException("Access denied, must be an admin ");
+      }
+
     }
 
-    public boolean isStaff() {
-        LoggedIn();
-        if (!(db.getCurrentUser() instanceof Staff)) {
-//            throw new SecurityException("Access denied, must be a Staff member ");
-            return false;
+    public void requireStaff() {
+        if (!LoggedIn()) {
+            throw new SecurityException("Access denied, you must log in first");
         }
-        return true;
+           if (!(db.getCurrentUser() instanceof Staff)) {
+               throw new SecurityException("Access denied, must be a Staff member ");
+
+           }
     }
 }

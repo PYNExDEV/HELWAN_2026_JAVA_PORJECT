@@ -1,4 +1,6 @@
-public class Train {
+package com.mycompany.mavenproject;
+import java.io.Serializable;
+public class Train implements Serializable {
     
     private String trainid;
     private int capacity;
@@ -14,8 +16,8 @@ public class Train {
         return trainid;
     }
 
-    public String getCapacity(){
-        return trainid;
+    public int getCapacity(){
+        return capacity;
     }
 
     public void setCapacity(int capacity){

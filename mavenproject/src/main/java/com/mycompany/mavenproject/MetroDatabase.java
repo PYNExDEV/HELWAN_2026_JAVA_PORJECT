@@ -1,4 +1,4 @@
-
+package com.mycompany.mavenproject;
 import java.util.*;
 import java.io.*;
 public class MetroDatabase {
@@ -38,7 +38,7 @@ public class MetroDatabase {
     public void loadData(){
         File file = new File("metrodb.dat");
         if(!file.exists()){
-            users.add(new Admin("U1","SysAdmin","admin","admin123"));
+            users.add(new Admin(1, "SysAdmin", "admin", "admin123", "A-01"));
             saveData();
             return;
         }

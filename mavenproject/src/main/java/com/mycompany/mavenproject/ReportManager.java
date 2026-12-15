@@ -1,6 +1,8 @@
+package com.mycompany.mavenproject;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
+
 
 
 public class ReportManager {
@@ -14,7 +16,7 @@ public class ReportManager {
         this.auth=auth;
     }
     public  List<Trip> getTripReport(LocalDate date, MetroLine line, ServiceStatus status) {
-    auth.isAdmin();
+    auth.requireAdmin();
     List<Trip> result = new ArrayList<>();
     for (Trip trip : db.getTrips()) {
         boolean dateOk = (date == null) || trip.getDepartureTime().toLocalDate().equals(date);
@@ -29,7 +31,7 @@ public class ReportManager {
     return result;
 }
 public Map<String, Integer> getTicketSalesByJourney() {
-    auth.isAdmin();
+    auth.requireAdmin();
     Map<String, Integer> salesByJourney = new LinkedHashMap<>();
     for (Ticket ticket : db.getTickets()) {
         if (ticket.getStatus() == TicketStatus.CANCELLED) {continue;}
@@ -42,7 +44,7 @@ public Map<String, Integer> getTicketSalesByJourney() {
 }
 
     public  double calculateRevenue(LocalDateTime start, LocalDateTime end){
-        auth.isAdmin();
+        auth.requireAdmin();
         List<Double> revenue = new ArrayList<>();
         double totalRevenue=0.0;
         for (Ticket ticket : db.getTickets()) {

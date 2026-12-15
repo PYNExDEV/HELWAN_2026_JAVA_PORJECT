@@ -1,3 +1,4 @@
+package com.mycompany.mavenproject;
 import java.time.LocalDateTime;
 import java.io.Serializable;
 public class Ticket implements Serializable {
