@@ -1,0 +1,41 @@
+import java.util.ArrayList;
+        
+public class MetroLine {
+    
+    private String lineid;
+    private String name;
+    private ArrayList<Station> stations = new ArrayList<>();
+    
+    public MetroLine(String lineid, String name, Station s){
+        this.lineid = lineid;
+        this.name = name;
+        this.stations.add(s);
+    }
+    
+    public void addStations(Station s){
+        stations.add(s);
+    }
+    
+    public void removeStations(Station s){
+        stations.remove(s);
+    }
+    
+    public int getStationCountBetween(Station start, Station end){
+        int startstation = 0;
+        int endstation = 0;
+        for( int i = 0 ; i < stations.size() ; i++){
+            if(stations.get(i) == start ){
+                startstation = i;
+                for( int j = i ; i < stations.size() ; i++){
+                    if(stations.get(i) == end ) endstation = j;
+                    } 
+                } 
+            } 
+        if(endstation == startstation){
+            System.out.print("\nStart Startion & End Station Are The Same !\n");
+            return -1;
+        }
+        return ( endstation - startstation ) - 1;
+    }
+ }
+    
