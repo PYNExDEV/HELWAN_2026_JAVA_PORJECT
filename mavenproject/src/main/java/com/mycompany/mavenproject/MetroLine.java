@@ -26,17 +26,19 @@ public class MetroLine {
         for( int i = 0 ; i < stations.size() ; i++){
             if(stations.get(i) == start ){
                 startstation = i;
-                for( int j = i ; i < stations.size() ; i++){
-                    if(stations.get(i) == end ) endstation = j;
-                    
-                    } 
+                for( int j = i ; j < stations.size() ; j++,i++){
+                    if(stations.get(j) == end ) endstation = j;
                 } 
-            } 
+            }
+        }
+        
         if(endstation == startstation){
             System.out.print("\nStart Startion & End Station Are The Same !\n");
             return -1;
         }
+        
         return Math.abs( endstation - startstation ) - 1;
     }
+    
  }
     
