@@ -31,9 +31,7 @@ public class Station {
         this.code = code;
     }
     
-    // matchesQuery incomplete
     public boolean matchesQuery(String keyword){
-        // todo
-        return true;
+        return keyword.equals(name);
     }
 }
