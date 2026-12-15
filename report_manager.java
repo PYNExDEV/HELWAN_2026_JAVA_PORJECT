@@ -1,3 +1,5 @@
+import java.time.LocalDate;
+
 public class report_manager {
 
     private MetroDatabase db;
@@ -8,15 +10,17 @@ public class report_manager {
         this.db = db;
         this.auth=auth;
     }
-    private void getTripReport(){
+    private void getTripReport(LocalDate date, MetroLine line,ServiceStatus status){
+        requireAdmin();
+
 
     }
     private void getTicketSalesByJourney(){
-
+        requireAdmin();
     }
 
-    private void calculateRevenue(){
-
+    private void calculateRevenue(LocalDateTime start, LocalDateTime end){
+        requireAdmin();
     }
 
 } 
