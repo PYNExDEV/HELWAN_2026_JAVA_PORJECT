@@ -1,6 +1,6 @@
 import java.time.LocalDateTime;
-
-public class Ticket {
+import java.io.Serializable;
+public class Ticket implements Serializable {
     private final  String ticketId;
     private final Station originStation;
     private final Station destinationStation;

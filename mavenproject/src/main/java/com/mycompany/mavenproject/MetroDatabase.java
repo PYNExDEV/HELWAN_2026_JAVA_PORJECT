@@ -1,7 +1,9 @@
+
 import java.util.*;
+import java.io.*;
 public class MetroDatabase {
-    private List<user> users;
-    private List<station> stations;
+    private List<User> users;
+    private List<Station> stations;
     private List<MetroLine> lines;
     private List<Train> trains;
     private List<Trip> trips;
@@ -16,7 +18,45 @@ public class MetroDatabase {
         this.tickets = new ArrayList<>();
         this.currentUser = null;
     }
-    public List<user> getUsers(){
+    public void saveData(){
+        try(
+              FileOutputStream f = new FileOutputStream("metrodb.dat");
+              ObjectOutputStream out = new ObjectOutputStream(f);
+                )
+        {
+            out.writeObject(users);
+            out.writeObject(stations);
+            out.writeObject(lines);
+            out.writeObject(trains);
+            out.writeObject(trips);
+            out.writeObject(tickets);
+        } catch (IOException e){
+            System.out.println("Error saving data: "+ e.getMessage());
+        }
+    }
+
+    public void loadData(){
+        File file = new File("metrodb.dat");
+        if(!file.exists()){
+            users.add(new Admin("U1","SysAdmin","admin","admin123"));
+            saveData();
+            return;
+        }
+       try (
+               FileInputStream f = new FileInputStream(file);
+               ObjectInputStream in = new ObjectInputStream(f);
+               ){
+           users = (List<User>) in.readObject();
+           stations = (List<Station>) in.readObject();
+           lines = (List<MetroLine>) in.readObject();
+           trains = (List<Train>) in.readObject();
+           trips = (List<Trip>) in.readObject();
+           tickets = (List<Ticket>) in.readObject();
+       } catch(IOException | ClassNotFoundException e){
+           System.out.println("Error loading data: " + e.getMessage());
+       }
+    }
+    public List<User> getUsers(){
         return users;
     }
     public List<Station> getStations(){
