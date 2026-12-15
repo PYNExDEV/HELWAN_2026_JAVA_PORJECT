@@ -1,5 +1,5 @@
 import java.util.ArrayList;
-        
+import java.lang.Math;
 public class MetroLine {
     
     private String lineid;
@@ -28,6 +28,7 @@ public class MetroLine {
                 startstation = i;
                 for( int j = i ; i < stations.size() ; i++){
                     if(stations.get(i) == end ) endstation = j;
+                    
                     } 
                 } 
             } 
@@ -35,7 +36,7 @@ public class MetroLine {
             System.out.print("\nStart Startion & End Station Are The Same !\n");
             return -1;
         }
-        return ( endstation - startstation ) - 1;
+        return Math.abs( endstation - startstation ) - 1;
     }
  }
     
