@@ -1,4 +1,4 @@
-package model;
+package mavenproject.src.main.java.com.mycompany.mavenproject;
 public abstract class User {
 
     private final int id;          //  عشان الـ id يفضل ثابت ومينفعش يتغير

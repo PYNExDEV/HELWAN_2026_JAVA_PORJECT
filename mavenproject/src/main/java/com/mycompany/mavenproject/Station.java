@@ -1,7 +1,8 @@
+package mavenproject.src.main.java.com.mycompany.mavenproject;
 public class Station {
 
     
-    private String stationid;
+    private final String stationid;
     private String name;
     private String code;
     
