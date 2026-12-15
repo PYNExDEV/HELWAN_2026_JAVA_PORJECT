@@ -9,9 +9,27 @@ package com.mycompany.mavenproject;
  * @author IT
  */
 public class MainJFrame extends javax.swing.JFrame {
-    
+    private final MetroDatabase db = new MetroDatabase();
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainJFrame.class.getName());
+    private void login() {
+        String username = TxtUserNameLogin.getText();
+        String password = new String(jPasswordField1.getPassword());
 
+        for (User user : db.getUsers()) {
+            if (user.login(username, password)) {
+                db.setCurrentUser(user);
+
+                jTextField1.setText(user.getUsername());
+                jTextField2.setText("" + user.getId());
+
+                ((java.awt.CardLayout) getContentPane().getLayout())
+                        .show(getContentPane(), "card3");
+                return;
+            }
+        }
+
+        javax.swing.JOptionPane.showMessageDialog(this, "Wrong username or password");
+    }
     /**
      * Creates new form MainJFrame
      */
@@ -27,7 +45,8 @@ public class MainJFrame extends javax.swing.JFrame {
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
-
+        db.loadData();
+        btnLogin.addActionListener(e -> login());
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         TxtPasswordLogin = new javax.swing.JLabel();
@@ -247,7 +266,10 @@ public class MainJFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_jPasswordField1ActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        // TODO add your handling code here:
+        db.getCurrentUser().logout();
+        db.setCurrentUser(null);
+        ((java.awt.CardLayout) getContentPane().getLayout())
+                .show(getContentPane(), "card2");
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
