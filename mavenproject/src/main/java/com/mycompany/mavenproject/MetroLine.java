@@ -13,6 +13,13 @@ public class MetroLine implements Serializable {
         this.name = name;
         this.stations.add(s);
     }
+    public String getLineId() {
+        return lineid;
+    }
+
+    public String getName() {
+        return name;
+    }
     
     public void addStations(Station s){
         stations.add(s);
@@ -23,23 +30,18 @@ public class MetroLine implements Serializable {
     }
     
     public int getStationCountBetween(Station start, Station end){
-        int startstation = 0;
-        int endstation = 0;
-        for( int i = 0 ; i < stations.size() ; i++){
-            if(stations.get(i) == start ){
-                startstation = i;
-                for( int j = i ; j < stations.size() ; j++,i++){
-                    if(stations.get(j) == end ) endstation = j;
-                } 
-            }
+        if (start == null || end == null) return -1;
+
+        int startIndex = -1;
+        int endIndex = -1;
+        for (int i = 0; i < stations.size(); i++) {
+            Station station = stations.get(i);
+            if (station.getStationId().equals(start.getStationId())) startIndex = i;
+            if (station.getStationId().equals(end.getStationId())) endIndex = i;
         }
-        
-        if(endstation == startstation){
-            System.out.print("\nStart Startion & End Station Are The Same !\n");
-            return -1;
-        }
-        
-        return Math.abs( endstation - startstation ) - 1;
+
+        if (startIndex < 0 || endIndex < 0 || startIndex == endIndex) return -1;
+        return Math.abs(endIndex - startIndex) - 1;
     }
     
  }

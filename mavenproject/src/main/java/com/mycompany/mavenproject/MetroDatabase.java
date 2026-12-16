@@ -40,6 +40,15 @@ public class MetroDatabase {
         if(!file.exists()){
             users.add(new Admin(1, "SysAdmin", "admin", "admin123", "A-01"));
             users.add(new Staff(2, "Test Staff", "staff", "staff123", "C-05"));
+            Station s1 = new Station("S1", "Central", "CEN");
+            Station s2 = new Station("S2", "University", "UNI");
+            MetroLine line = new MetroLine("L1", "Test Line", s1);
+            line.addStations(s2);
+            Train train = new Train("T1", 100, ServiceStatus.SCHEDULED);
+            stations.add(s1);
+            stations.add(s2);
+            lines.add(line);
+            trains.add(train);
             saveData();
             return;
         }

@@ -10,6 +10,14 @@ package com.mycompany.mavenproject;
  */
 public class MainJFrame extends javax.swing.JFrame {
     private final MetroDatabase db = new MetroDatabase();
+    private final PermissionChecker auth = new PermissionChecker(db);
+    private final ScheduleRuleManager scheduleManager =
+            new ScheduleRuleManager(db, auth);
+    private final ReportManager reportManager =
+            new ReportManager(db, auth);
+    private final TicketRuleManager ticketManager =
+            new TicketRuleManager(db, auth, 10.0, 2.0);
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainJFrame.class.getName());
     private void login() {
         String username = TxtUserNameLogin.getText();
@@ -40,14 +48,86 @@ public class MainJFrame extends javax.swing.JFrame {
     public MainJFrame() {
         initComponents();
         db.loadData();
+        setupStaffDashboard();
         btnLogin.addActionListener(e -> login());
         jTextField1.setEditable(false);
         jTextField2.setEditable(false);
         jTextField3.setText("");
         jPasswordField2.setText("");
+        jButton4.setText("View trip report");
 
+        jButton4.addActionListener(e -> {
+            try {
+                java.util.List<Trip> trips =
+                        reportManager.getTripReport(null, null, null);
+
+                if (trips.isEmpty()) {
+                    javax.swing.JOptionPane.showMessageDialog(this, "No trips found.");
+                    return;
+                }
+                StringBuilder text = new StringBuilder();
+                for (Trip trip : trips) {
+                    text.append(trip.getTripId())
+                            .append(" | ")
+                            .append(trip.getDepartureTime())
+                            .append(" -> ")
+                            .append(trip.getArrivalTime())
+                            .append("\n");
+                }
+                javax.swing.JOptionPane.showMessageDialog(this, text.toString());
+            } catch (SecurityException ex) {
+                javax.swing.JOptionPane.showMessageDialog(this, ex.getMessage());
+            }
+        }
+
+        );
+        jButton5.setText("Ticket sales by journey");
+        jButton5.addActionListener(e -> {
+            try {
+                java.util.Map<String, Integer> sales =
+                        reportManager.getTicketSalesByJourney();
+                if (sales.isEmpty()) {
+                    javax.swing.JOptionPane.showMessageDialog(this, "No ticket sales yet.");
+                    return;
+                }
+                StringBuilder text = new StringBuilder();
+                for (java.util.Map.Entry<String, Integer> entry : sales.entrySet()) {
+                    text.append(entry.getKey())
+                            .append(": ")
+                            .append(entry.getValue())
+                            .append("\n");
+                }
+                javax.swing.JOptionPane.showMessageDialog(this, text.toString());
+            } catch (SecurityException ex) {
+                javax.swing.JOptionPane.showMessageDialog(this, ex.getMessage());
+            }
+        });
+        jButton6.setText("Total revenue");
+        jButton6.addActionListener(e -> {
+            try {
+                double revenue = reportManager.calculateRevenue(
+                        java.time.LocalDateTime.MIN,
+                        java.time.LocalDateTime.MAX
+                );
+                javax.swing.JOptionPane.showMessageDialog(
+                        this, "Total revenue: " + revenue
+                );
+            } catch (SecurityException ex) {
+                javax.swing.JOptionPane.showMessageDialog(this, ex.getMessage());
+            }
+        });
+        jButton7.setText("Create trip");
+        jButton7.addActionListener(e -> createTrip());
+
+        jButton8.setText("Add station");
+        jButton8.addActionListener(e -> addStation());
+        jButton9.setText("Add train");
+        jButton9.addActionListener(e -> addTrain());
+        jButton10.setText("Add line");
+        jButton10.addActionListener(e -> addLine());
+        jButton11.setText("View network data");
+        jButton11.addActionListener(e -> showNetworkData());
     }
-
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -425,7 +505,358 @@ public class MainJFrame extends javax.swing.JFrame {
         } else if (current instanceof Staff) {
             cards.show(getContentPane(), "card5");
         }
+
     }//GEN-LAST:event_jButton3ActionPerformed
+    private void createTrip() {
+        if (db.getTrains().isEmpty() || db.getLines().isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "No train or line found.");
+            return;
+        }
+
+        String depText = javax.swing.JOptionPane.showInputDialog(
+                this, "Departure (example: 2026-12-17T10:00):");
+        if (depText == null) return;
+
+        String arrText = javax.swing.JOptionPane.showInputDialog(
+                this, "Arrival (example: 2026-12-17T11:00):");
+        if (arrText == null) return;
+
+        try {
+            java.time.LocalDateTime dep = java.time.LocalDateTime.parse(depText);
+            java.time.LocalDateTime arr = java.time.LocalDateTime.parse(arrText);
+
+            Trip trip = scheduleManager.createTrip(
+                    db.getTrains().get(0), db.getLines().get(0), dep, arr);
+            db.saveData();
+
+            javax.swing.JOptionPane.showMessageDialog(
+                    this, "Trip created: " + trip.getTripId());
+        } catch (java.time.format.DateTimeParseException ex) {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this, "Use the date/time format shown in the prompts.");
+        } catch (SecurityException | IllegalArgumentException | IllegalStateException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
+    }
+    private void addStation() {
+        try {
+            auth.requireAdmin();
+
+            String id = javax.swing.JOptionPane.showInputDialog(this, "Station ID:");
+            if (id == null) return;
+
+            String name = javax.swing.JOptionPane.showInputDialog(this, "Station name:");
+            if (name == null) return;
+
+            String code = javax.swing.JOptionPane.showInputDialog(this, "Station code:");
+            if (code == null) return;
+
+            id = id.trim();
+            name = name.trim();
+            code = code.trim();
+
+            if (id.isEmpty() || name.isEmpty() || code.isEmpty()) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Fill in all three fields.");
+                return;
+            }
+
+            for (Station station : db.getStations()) {
+                if (station.getStationId().equals(id)) {
+                    javax.swing.JOptionPane.showMessageDialog(this, "That station ID already exists.");
+                    return;
+                }
+            }
+
+            db.getStations().add(new Station(id, name, code));
+            db.saveData();
+            javax.swing.JOptionPane.showMessageDialog(this, "Station added.");
+
+        } catch (SecurityException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
+    }
+    private void addTrain() {
+        try {
+            auth.requireAdmin();
+
+            String id = javax.swing.JOptionPane.showInputDialog(this, "Train ID:");
+            if (id == null) return;
+            id = id.trim();
+
+            String capacityText =
+                    javax.swing.JOptionPane.showInputDialog(this, "Train capacity:");
+            if (capacityText == null) return;
+
+            int capacity;
+            try {
+                capacity = Integer.parseInt(capacityText.trim());
+            } catch (NumberFormatException ex) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Capacity must be a number.");
+                return;
+            }
+
+            if (id.isEmpty() || capacity <= 0) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Enter an ID and a positive capacity.");
+                return;
+            }
+
+            for (Train train : db.getTrains()) {
+                if (train.getTrainId().equals(id)) {
+                    javax.swing.JOptionPane.showMessageDialog(this, "That train ID already exists.");
+                    return;
+                }
+            }
+
+            db.getTrains().add(new Train(id, capacity, ServiceStatus.SCHEDULED));
+            db.saveData();
+            javax.swing.JOptionPane.showMessageDialog(this, "Train added.");
+
+        } catch (SecurityException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
+    }
+    private void addLine() {
+        try {
+            auth.requireAdmin();
+
+            String id = javax.swing.JOptionPane.showInputDialog(this, "Line ID:");
+            if (id == null) return;
+
+            String name = javax.swing.JOptionPane.showInputDialog(this, "Line name:");
+            if (name == null) return;
+
+            String stationText = javax.swing.JOptionPane.showInputDialog(
+                    this, "Station IDs in route order, separated by commas (e.g. S1,S2):");
+            if (stationText == null) return;
+
+            id = id.trim();
+            name = name.trim();
+            String[] stationIds = stationText.split(",");
+
+            if (id.isEmpty() || name.isEmpty() || stationIds.length < 2) {
+                javax.swing.JOptionPane.showMessageDialog(
+                        this, "Enter a line ID, name, and at least two station IDs.");
+                return;
+            }
+
+            for (MetroLine existing : db.getLines()) {
+                if (existing.getLineId().equals(id)) {
+                    javax.swing.JOptionPane.showMessageDialog(this, "That line ID already exists.");
+                    return;
+                }
+            }
+
+            java.util.ArrayList<Station> route = new java.util.ArrayList<>();
+            for (String stationId : stationIds) {
+                Station found = null;
+                for (Station station : db.getStations()) {
+                    if (station.getStationId().equals(stationId.trim())) {
+                        found = station;
+                        break;
+                    }
+                }
+
+                if (found == null) {
+                    javax.swing.JOptionPane.showMessageDialog(
+                            this, "Station not found: " + stationId.trim());
+                    return;
+                }
+                route.add(found);
+            }
+
+            MetroLine line = new MetroLine(id, name, route.get(0));
+            for (int i = 1; i < route.size(); i++) {
+                line.addStations(route.get(i));
+            }
+
+            db.getLines().add(line);
+            db.saveData();
+            javax.swing.JOptionPane.showMessageDialog(this, "Line added.");
+
+        } catch (SecurityException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
+    }
+
+    private void showNetworkData() {
+        try {
+            auth.requireAdmin();
+
+            StringBuilder text = new StringBuilder("Stations:\n");
+            if (db.getStations().isEmpty()) {
+                text.append("  None\n");
+            } else {
+                for (Station station : db.getStations()) {
+                    text.append("  ").append(station.getStationId())
+                            .append(" - ").append(station.getName())
+                            .append(" (").append(station.getCode()).append(")\n");
+                }
+            }
+
+            text.append("\nLines:\n");
+            if (db.getLines().isEmpty()) {
+                text.append("  None\n");
+            } else {
+                for (MetroLine line : db.getLines()) {
+                    text.append("  ").append(line.getLineId())
+                            .append(" - ").append(line.getName()).append("\n");
+                }
+            }
+
+            text.append("\nTrains:\n");
+            if (db.getTrains().isEmpty()) {
+                text.append("  None\n");
+            } else {
+                for (Train train : db.getTrains()) {
+                    text.append("  ").append(train.getTrainId())
+                            .append(" | capacity: ").append(train.getCapacity())
+                            .append(" | status: ").append(train.getServiceStatus())
+                            .append("\n");
+                }
+            }
+
+            javax.swing.JOptionPane.showMessageDialog(this, text.toString());
+        } catch (SecurityException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
+    }
+
+    private void setupStaffDashboard() {
+        jPanel4.removeAll();
+        jPanel4.setBackground(new java.awt.Color(255, 223, 140));
+        jPanel4.setBorder(javax.swing.BorderFactory.createEmptyBorder(60, 120, 60, 120));
+        jPanel4.setLayout(new java.awt.BorderLayout(20, 30));
+
+        javax.swing.JLabel title = new javax.swing.JLabel("Staff Ticket Desk",
+                javax.swing.SwingConstants.CENTER);
+        title.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 24));
+
+        javax.swing.JPanel buttons = new javax.swing.JPanel(
+                new java.awt.GridLayout(2, 2, 20, 20));
+        buttons.setOpaque(false);
+        javax.swing.JButton sellButton = new javax.swing.JButton("Sell ticket");
+        javax.swing.JButton validateButton = new javax.swing.JButton("Validate ticket");
+        javax.swing.JButton cancelButton = new javax.swing.JButton("Cancel ticket");
+        javax.swing.JButton backButton = new javax.swing.JButton("Back to account");
+
+        sellButton.addActionListener(e -> sellTicket());
+        validateButton.addActionListener(e -> validateTicket());
+        cancelButton.addActionListener(e -> cancelTicket());
+        backButton.addActionListener(e ->
+                ((java.awt.CardLayout) getContentPane().getLayout())
+                        .show(getContentPane(), "card3"));
+
+        buttons.add(sellButton);
+        buttons.add(validateButton);
+        buttons.add(cancelButton);
+        buttons.add(backButton);
+        jPanel4.add(title, java.awt.BorderLayout.NORTH);
+        jPanel4.add(buttons, java.awt.BorderLayout.CENTER);
+        jPanel4.revalidate();
+        jPanel4.repaint();
+    }
+
+    private void sellTicket() {
+        try {
+            auth.requireStaff();
+
+            String tripId = javax.swing.JOptionPane.showInputDialog(this, "Trip ID:");
+            if (tripId == null) return;
+            Trip selectedTrip = null;
+            for (Trip trip : db.getTrips()) {
+                if (trip.getTripId().equals(tripId.trim())) {
+                    selectedTrip = trip;
+                    break;
+                }
+            }
+            if (selectedTrip == null) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Trip not found.");
+                return;
+            }
+
+            String originId = javax.swing.JOptionPane.showInputDialog(this, "Origin station ID:");
+            if (originId == null) return;
+            String destinationId =
+                    javax.swing.JOptionPane.showInputDialog(this, "Destination station ID:");
+            if (destinationId == null) return;
+
+            Station origin = findStation(originId.trim());
+            Station destination = findStation(destinationId.trim());
+            if (origin == null || destination == null) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Station not found.");
+                return;
+            }
+
+            Ticket ticket = ticketManager.sellTicket(selectedTrip, origin, destination);
+            db.saveData();
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Ticket " + ticket.getTicketId() + " sold. Fare: " + ticket.getFare());
+        } catch (SecurityException | IllegalArgumentException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
+    }
+
+    private void validateTicket() {
+        try {
+            auth.requireStaff();
+            String ticketId = javax.swing.JOptionPane.showInputDialog(this, "Ticket ID:");
+            if (ticketId == null) return;
+
+            Ticket ticket = findTicket(ticketId.trim());
+            if (ticket == null) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Ticket not found.");
+                return;
+            }
+            if (ticket.getStatus() != TicketStatus.ACTIVE) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Ticket is not active.");
+                return;
+            }
+
+            ticketManager.validateTicket(ticketId.trim());
+            db.saveData();
+            javax.swing.JOptionPane.showMessageDialog(this, "Ticket validated.");
+        } catch (SecurityException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
+    }
+
+    private void cancelTicket() {
+        try {
+            auth.requireStaff();
+            String ticketId = javax.swing.JOptionPane.showInputDialog(this, "Ticket ID:");
+            if (ticketId == null) return;
+
+            Ticket ticket = findTicket(ticketId.trim());
+            if (ticket == null) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Ticket not found.");
+                return;
+            }
+            if (ticket.getStatus() != TicketStatus.ACTIVE) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Only active tickets can be cancelled.");
+                return;
+            }
+
+            ticketManager.cancelTicket(ticketId.trim());
+            db.saveData();
+            javax.swing.JOptionPane.showMessageDialog(this, "Ticket cancelled.");
+        } catch (SecurityException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
+    }
+
+    private Station findStation(String stationId) {
+        for (Station station : db.getStations()) {
+            if (station.getStationId().equals(stationId)) return station;
+        }
+        return null;
+    }
+
+    private Ticket findTicket(String ticketId) {
+        for (Ticket ticket : db.getTickets()) {
+            if (ticket.getTicketId().equals(ticketId)) return ticket;
+        }
+        return null;
+    }
 
     /**
      * @param args the command line arguments

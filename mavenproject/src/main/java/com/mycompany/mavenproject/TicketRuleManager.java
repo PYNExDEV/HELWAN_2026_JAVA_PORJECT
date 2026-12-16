@@ -14,6 +14,9 @@ public class TicketRuleManager {
 
     public double calculateFare(MetroLine line, Station origin, Station dest) {
         int stops = line.getStationCountBetween(origin, dest);
+        if (stops < 0) {
+            throw new IllegalArgumentException("Invalid origin or destination for this line.");
+        }
         return baseFare + (stops * perStationRate);
     }
     
