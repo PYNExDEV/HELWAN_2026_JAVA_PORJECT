@@ -39,6 +39,7 @@ public class MetroDatabase {
         File file = new File("metrodb.dat");
         if(!file.exists()){
             users.add(new Admin(1, "SysAdmin", "admin", "admin123", "A-01"));
+            users.add(new Staff(2, "Test Staff", "staff", "staff123", "C-05"));
             saveData();
             return;
         }

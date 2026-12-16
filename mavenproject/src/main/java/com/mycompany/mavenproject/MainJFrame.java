@@ -18,7 +18,11 @@ public class MainJFrame extends javax.swing.JFrame {
         for (User user : db.getUsers()) {
             if (user.login(username, password)) {
                 db.setCurrentUser(user);
-
+                if (user instanceof Admin) {
+                    jButton3.setText("Open Admin Dashboard");
+                } else if (user instanceof Staff) {
+                    jButton3.setText("Open Staff Dashboard");
+                }
                 jTextField1.setText(user.getUsername());
                 jTextField2.setText("" + user.getId());
 
@@ -35,6 +39,13 @@ public class MainJFrame extends javax.swing.JFrame {
      */
     public MainJFrame() {
         initComponents();
+        db.loadData();
+        btnLogin.addActionListener(e -> login());
+        jTextField1.setEditable(false);
+        jTextField2.setEditable(false);
+        jTextField3.setText("");
+        jPasswordField2.setText("");
+
     }
 
     /**
@@ -45,8 +56,7 @@ public class MainJFrame extends javax.swing.JFrame {
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
-        db.loadData();
-        btnLogin.addActionListener(e -> login());
+
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         TxtPasswordLogin = new javax.swing.JLabel();
@@ -381,11 +391,40 @@ public class MainJFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_jTextField2ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        // TODO add your handling code here:
+        User current = db.getCurrentUser();
+
+        if (current == null) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Please log in first.");
+            return;
+        }
+
+        String newUsername = jTextField3.getText().trim();
+        String newPassword = new String(jPasswordField2.getPassword());
+
+        if (newUsername.isEmpty() && newPassword.isEmpty()) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Enter a new username or password.");
+            return;
+        }
+
+        current.updateProfile("", newUsername, newPassword);
+        jTextField1.setText(current.getUsername());
+        db.saveData();
+
+        jTextField3.setText("");
+        jPasswordField2.setText("");
+        javax.swing.JOptionPane.showMessageDialog(this, "Account updated.");
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-        // TODO add your handling code here:
+        User current = db.getCurrentUser();
+        java.awt.CardLayout cards =
+                (java.awt.CardLayout) getContentPane().getLayout();
+
+        if (current instanceof Admin) {
+            cards.show(getContentPane(), "card4");
+        } else if (current instanceof Staff) {
+            cards.show(getContentPane(), "card5");
+        }
     }//GEN-LAST:event_jButton3ActionPerformed
 
     /**
